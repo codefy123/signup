@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Signup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center h-screen">
+
+    <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg">
+        <div class="flex border-b border-gray-200 mb-6">
+            <button id="show-signup-btn" class="flex-1 py-2 text-center font-semibold text-indigo-600 border-b-2 border-indigo-600">Sign Up</button>
+            <button id="show-login-btn" class="flex-1 py-2 text-center font-semibold text-gray-500">Login</button>
+        </div>
+
+        <form id="signup-form">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Create Your Account</h2>
+            <div class="mb-4">
+                <label for="signup-username" class="block text-gray-700 text-sm font-medium mb-2">Username</label>
+                <input type="text" id="signup-username" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition">
+            </div>
+            <div class="mb-6">
+                <label for="signup-password" class="block text-gray-700 text-sm font-medium mb-2">Password</label>
+                <input type="password" id="signup-password" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition">
+            </div>
+            <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300">Sign Up</button>
+        </form>
+
+        <form id="login-form" class="hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Login to Your Account</h2>
+            <div class="mb-4">
+                <label for="login-username" class="block text-gray-700 text-sm font-medium mb-2">Username</label>
+                <input type="text" id="login-username" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition">
+            </div>
+            <div class="mb-6">
+                <label for="login-password" class="block text-gray-700 text-sm font-medium mb-2">Password</label>
+                <input type="password" id="login-password" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition">
+            </div>
+            <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300">Login</button>
+        </form>
+
+        <p id="status-message" class="mt-4 text-center font-medium"></p>
+    </div>
+
+    <script>
+        const showSignupBtn = document.getElementById('show-signup-btn');
+        const showLoginBtn = document.getElementById('show-login-btn');
+        const signupForm = document.getElementById('signup-form');
+        const loginForm = document.getElementById('login-form');
+        const statusMessage = document.getElementById('status-message');
+
+        showSignupBtn.addEventListener('click', () => {
+            signupForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+            showSignupBtn.classList.add('text-indigo-600', 'border-indigo-600');
+            showLoginBtn.classList.remove('text-indigo-600', 'border-indigo-600');
+            showLoginBtn.classList.add('text-gray-500');
+            statusMessage.textContent = '';
+        });
+
+        showLoginBtn.addEventListener('click', () => {
+            loginForm.classList.remove('hidden');
+            signupForm.classList.add('hidden');
+            showLoginBtn.classList.add('text-indigo-600', 'border-indigo-600');
+            showSignupBtn.classList.remove('text-indigo-600', 'border-indigo-600');
+            showSignupBtn.classList.add('text-gray-500');
+            statusMessage.textContent = '';
+        });
+
+        signupForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const username = document.getElementById('signup-username').value;
+            const password = document.getElementById('signup-password').value;
+            const response = await fetch('/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password }),
+            });
+            const result = await response.json();
+            if (response.ok) {
+                statusMessage.textContent = result.message;
+                statusMessage.className = 'mt-4 text-center font-medium text-green-600';
+            } else {
+                statusMessage.textContent = result.message;
+                statusMessage.className = 'mt-4 text-center font-medium text-red-600';
+            }
+        });
+
+        loginForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            const response = await fetch('/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password }),
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                sessionStorage.setItem('username', result.username);
+                window.location.href = '/dashboard.html';
+            } else {
+                statusMessage.textContent = result.message;
+                statusMessage.className = 'mt-4 text-center font-medium text-red-600';
+            }
+        });
+    </script>
+</body>
+</html>
