@@ -10,14 +10,14 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // --- SUPABASE SETUP ---
-// We will get these from Render's Environment Variables, NOT hardcoded.
+// We get these from Render's Environment Variables for security
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_KEY;
 
-// Check if the variables are loaded
+// Check if the variables are loaded correctly
 if (!supabaseUrl || !supabaseKey) {
-  console.error("Supabase URL or Key is not defined. Make sure to set environment variables.");
-  process.exit(1); // Exit the process if secrets are not set
+  console.error("CRITICAL ERROR: Supabase URL or Key is not defined. Make sure to set environment variables on Render.");
+  process.exit(1); // Stop the server if secrets aren't set
 }
 
 const supabase = createClient(supabaseUrl, supabaseKey);
@@ -38,8 +38,7 @@ app.post('/signup', async (req, res) => {
             return res.status(400).json({ message: 'Username and password are required.' });
         }
 
-        // Check if user already exists in Supabase
-        const { data: existingUser, error: selectError } = await supabase
+        const { data: existingUser } = await supabase
             .from('users')
             .select('username')
             .eq('username', username)
@@ -49,17 +48,13 @@ app.post('/signup', async (req, res) => {
             return res.status(400).json({ message: 'Username already taken.' });
         }
 
-        // Hash the password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Add new user to the 'users' table in Supabase
         const { error: insertError } = await supabase
             .from('users')
             .insert([{ username, password: hashedPassword }]);
 
-        if (insertError) {
-            throw insertError; // Let the catch block handle it
-        }
+        if (insertError) throw insertError;
 
         res.status(201).json({ message: 'User created successfully! You can now log in.' });
 
@@ -79,7 +74,6 @@ app.post('/login', async (req, res) => {
             return res.status(400).json({ message: 'Username and password are required.' });
         }
 
-        // Find the user in Supabase
         const { data: user, error } = await supabase
             .from('users')
             .select('*')
@@ -90,7 +84,6 @@ app.post('/login', async (req, res) => {
             return res.status(400).json({ message: 'Invalid username or password.' });
         }
 
-        // Compare submitted password with stored hashed password
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
             return res.status(400).json({ message: 'Invalid username or password.' });
@@ -105,13 +98,12 @@ app.post('/login', async (req, res) => {
 });
 
 
-// --- Page Serving Routes (No changes) ---
+// --- Page Serving Routes ---
 app.get('/dashboard', (req, res) => {
     res.sendFile(path.join(__dirname, 'dashboard.html'));
 });
 
-// IMPORTANT: The redirect in your index.html goes to '/dashboard.html',
-// so we need a route for that, not just '/dashboard'.
+// Your index.html redirects to '/dashboard.html', so let's handle that explicitly
 app.get('/dashboard.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'dashboard.html'));
 });
